@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MOKE 咖啡客厅 · 可交互空间 | 金陵中心</title>
+<link rel="stylesheet" href="./style.css" />
+<style>
+  /* 房间视图的局部覆盖 */
+  .room-legend {
+    position: fixed; left: 38px; bottom: 106px; z-index: 6; font-size: 11.5px;
+    color: rgba(219,228,239,.86); letter-spacing: .1em; line-height: 1.9;
+    max-width: 460px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(10,14,20,.62); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .room-legend b { color: var(--gold); font-weight: 500; }
+  .spec {
+    position: fixed; right: 30px; top: 34px; z-index: 6; text-align: right;
+    font-size: 11px; letter-spacing: .14em; color: rgba(154,167,184,.66); line-height: 2;
+  }
+  .spec b { color: #dbe4ef; font-weight: 500; font-size: 12px; }
+  .back {
+    position: fixed; left: 38px; top: 34px; z-index: 6; display: none;
+  }
+  .back a {
+    color: var(--gold); text-decoration: none; font-size: 12px; letter-spacing: .16em;
+    border-bottom: 1px solid rgba(232,180,99,.35); padding-bottom: 2px;
+  }
+  .plan {
+    position: fixed; right: 30px; bottom: 108px; z-index: 6; margin: 0; width: 132px;
+    padding: 8px 8px 6px; background: rgba(12,16,22,.7); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 10px; opacity: .92;
+  }
+  .plan img { width: 100%; display: block; border-radius: 4px; filter: invert(0) brightness(1.05); }
+  .plan figcaption { margin-top: 6px; font-size: 9.5px; letter-spacing: .1em; color: rgba(154,167,184,.7); text-align: center; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
+</script>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<header class="brand">
+  <div class="brand-line"></div>
+  <h1 id="brandTitle">MOKE<span>·</span>咖啡客厅</h1>
+  <p id="brandSub">从平面图到可交互空间</p>
+  <p class="brand-meta" id="brandMeta">按主办方平面图 1:1 生成　6.45 × 10.60 m　门洞 1.90 m</p>
+</header>
+
+<div class="spec" id="spec">
+  <div><b id="specName">MOKE 咖啡体验店</b></div>
+  <div id="specSize">68 m² · 层高 3.0 m</div>
+</div>
+
+<aside class="zones" id="zones">
+  <div class="zones-title">空间场景 <span>示意</span></div>
+  <ul id="zoneList"></ul>
+  <div class="zones-hint">点击场景 → 镜头直达</div>
+</aside>
+
+<section class="card" id="card" aria-hidden="true">
+  <button class="card-close" id="cardClose" aria-label="关闭">×</button>
+  <div class="card-kicker" id="cardKicker">空间场景</div>
+  <h2 id="cardTitle">—</h2>
+  <p class="card-desc" id="cardDesc">—</p>
+  <ul class="card-list" id="cardList"></ul>
+  <div class="card-ai" id="cardAi"></div>
+</section>
+
+<nav class="dock">
+  <button class="pill active" data-space="coffee">咖啡客厅</button>
+  <button class="pill" data-space="office">产业办公</button>
+  <span class="dock-sep"></span>
+  <button class="pill ghost" id="nightBtn">夜间光效</button>
+  <button class="pill ghost" id="resetBtn">复位视角</button>
+  <span class="dock-sep"></span>
+  <a class="pill ghost" href="./index.html" style="text-decoration:none">← 回到沙盘</a>
+</nav>
+
+<div class="room-legend" id="legend"></div>
+
+<figure class="plan" id="plan">
+  <img id="planImg" src="./assets/plan_coffee.jpg" alt="主办方平面图" />
+  <figcaption>主办方平面图 · 1:1 生成</figcaption>
+</figure>
+<div class="anchors" id="anchors"></div>
+<div class="toast" id="toast"></div>
+
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-ring"></div>
+    <div class="loader-title">正在按平面图生成空间</div>
+    <div class="loader-sub" id="loaderSub">6.45 × 10.60 m · 门洞 1.90 m</div>
+    <div class="loader-track"><i id="loaderBar"></i></div>
+    <div class="loader-pct" id="loaderPct">0%</div>
+  </div>
+</div>
+
+<script type="module" src="./space.js"></script>
+</body>
+</html>

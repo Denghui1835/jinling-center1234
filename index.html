@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>金陵中心 · 数字沙盘 | 可交互产业空间</title>
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<script>
+  // 现场保底：任何启动期错误都直接显示在屏幕上，而不是白屏
+  (function () {
+    function show(msg) {
+      var d = document.getElementById('bootErr');
+      if (!d) {
+        d = document.createElement('pre');
+        d.id = 'bootErr';
+        d.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99;max-width:90vw;white-space:pre-wrap;color:#ff8a8a;font:12px/1.6 monospace;background:rgba(0,0,0,.75);padding:10px 14px;border-radius:8px';
+        document.body.appendChild(d);
+      }
+      d.textContent += msg + '\n';
+    }
+    window.addEventListener('error', function (e) { show('启动错误: ' + (e.message || e.error)); });
+    window.addEventListener('unhandledrejection', function (e) { show('启动错误: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
+  })();
+</script>
+
+<canvas id="scene"></canvas>
+
+<!-- 电影感氛围层 -->
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<header class="brand">
+  <div class="brand-line"></div>
+  <h1>金陵中心<span>·</span>数字沙盘</h1>
+  <p>实体沙盘 → 可交互产业空间</p>
+  <p class="brand-meta">WaytoAGI 1129 AI 切磋大会 · C 赛道｜南京秦淮 · 金陵中心 E5</p>
+</header>
+
+<!-- 分区清单 -->
+<aside class="zones" id="zones">
+  <div class="zones-title">产业分区 <span>示意</span></div>
+  <ul id="zoneList"></ul>
+  <div class="zones-hint">点击分区 → 镜头直达</div>
+</aside>
+
+<!-- 信息卡 -->
+<section class="card" id="card" aria-hidden="true">
+  <button class="card-close" id="cardClose" aria-label="关闭">×</button>
+  <div class="card-kicker" id="cardKicker">分区</div>
+  <h2 id="cardTitle">—</h2>
+  <p class="card-desc" id="cardDesc">—</p>
+  <ul class="card-list" id="cardList"></ul>
+  <div class="card-ai" id="cardAi"></div>
+</section>
+
+<!-- 底部控制条 -->
+<nav class="dock">
+  <button class="pill active" data-mode="explore">漫游</button>
+  <button class="pill" data-mode="match">企业匹配</button>
+  <button class="pill" data-mode="tour">动线</button>
+  <button class="pill" data-mode="layer">图层</button>
+  <span class="dock-sep"></span>
+  <button class="pill ghost" id="resetBtn">复位视角</button>
+  <a class="pill ghost" href="./space.html" style="text-decoration:none">走进去 →</a>
+</nav>
+
+<!-- 企业匹配面板 -->
+<section class="matcher" id="matcher" aria-hidden="true">
+  <div class="matcher-head">
+    <span class="dot"></span> AI 区位匹配
+    <span class="matcher-sub">说出你的团队，我把它放进金陵中心</span>
+  </div>
+  <div class="matcher-input">
+    <input id="matchInput" type="text" placeholder="例如：20 人 AI 初创团队，需要能见客户的咖啡厅和一间演示间" autocomplete="off" />
+    <button id="matchGo">匹配</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="matcher-out" id="matchOut"></div>
+</section>
+
+<!-- 动线字幕 -->
+<div class="tour-caption" id="tourCaption" aria-hidden="true">
+  <div class="tour-step" id="tourStep">01 / 04</div>
+  <div class="tour-text" id="tourText"></div>
+  <div class="tour-bar"><i id="tourBar"></i></div>
+</div>
+
+<!-- 3D 热点与标签容器 -->
+<div class="anchors" id="anchors"></div>
+
+<!-- 加载层 -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-ring"></div>
+    <div class="loader-title">正在重建金陵中心</div>
+    <div class="loader-sub" id="loaderSub">读取实体沙盘影像 · 222 帧</div>
+    <div class="loader-track"><i id="loaderBar"></i></div>
+    <div class="loader-pct" id="loaderPct">0%</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
